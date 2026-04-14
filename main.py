@@ -16,11 +16,6 @@ OUTPUT_JSON = "output.json"
 EXISTING_ID_FILE = "existing_id.txt"
 CRASH_ID_FILE = "crash_id.txt"
 
-PROXIES = {
-    "http": "http://cyqdbrzl:vaxkcbmgkg3f@9.142.40.6:6676",
-    "https": "http://cyqdbrzl:vaxkcbmgkg3f@9.142.40.6:6676"
-}
-
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36",
     "Accept": "text/html, */*; q=0.01",
@@ -642,8 +637,6 @@ def load_proxy_list():
 
 def choose_proxy():
     proxies = load_proxy_list()
-    if not proxies:
-        return PROXIES
     proxy = choice(proxies)
     return {"http": f"http://{proxy}", "https": f"http://{proxy}"}
 
