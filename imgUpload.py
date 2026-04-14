@@ -27,6 +27,36 @@ user_agents = [
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:109.0) Gecko/20100101 Firefox/121.0',
 ]
 
+PROXY_FILE = os.environ.get("VALID_PROXIES_FILE", os.path.join(os.path.dirname(__file__), "valid_proxies.txt"))
+
+
+def load_proxies():
+    if hasattr(load_proxies, "proxies"):
+        return load_proxies.proxies
+
+    proxies = []
+    try:
+        with open(PROXY_FILE, "r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line or line.startswith("#"):
+                    continue
+                line = line.replace("http://", "").replace("https://", "")
+                proxies.append(line)
+    except Exception:
+        proxies = []
+
+    load_proxies.proxies = proxies
+    return proxies
+
+
+def choose_proxy():
+    proxies = load_proxies()
+    if not proxies:
+        return None
+    proxy = choice(proxies)
+    return {"http": f"http://{proxy}", "https": f"http://{proxy}"}
+
 
 def process_image(image_data, vin=None, reporter=None):
     """Uploads images to S3 sequentially and returns the uploaded URLs."""
@@ -54,7 +84,7 @@ def upload_single_image(item, i, total_count, vin, reporter):
         else:
             return i, None
 
-        response = requests.get(url, impersonate="chrome120", timeout=30, proxies=None)
+        response = requests.get(url, impersonate="chrome120", timeout=30, proxies=choose_proxy())
         response.raise_for_status()
         content_type = response.headers.get('content-type', 'image/jpeg')
 

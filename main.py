@@ -4,6 +4,7 @@ import re
 import time
 import datetime
 import requests
+from random import choice
 from urllib.parse import urlparse
 from bs4 import BeautifulSoup
 from pymongo import MongoClient
@@ -616,8 +617,35 @@ def del_data():
     print_success(f"Cleanup completed: {deleted_count} vehicles permanently deleted")
 
 
+VALID_PROXIES_FILE = os.environ.get("VALID_PROXIES_FILE", os.path.join(os.path.dirname(__file__), "valid_proxies.txt"))
+
+
+def load_proxy_list():
+    if hasattr(load_proxy_list, "proxies"):
+        return load_proxy_list.proxies
+
+    proxies = []
+    try:
+        with open(VALID_PROXIES_FILE, "r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line or line.startswith("#"):
+                    continue
+                line = line.replace("http://", "").replace("https://", "")
+                proxies.append(line)
+    except Exception:
+        proxies = []
+
+    load_proxy_list.proxies = proxies
+    return proxies
+
+
 def choose_proxy():
-    return PROXIES
+    proxies = load_proxy_list()
+    if not proxies:
+        return PROXIES
+    proxy = choice(proxies)
+    return {"http": f"http://{proxy}", "https": f"http://{proxy}"}
 
 
 def scrape_inventory(session, dealer_slug, dealer_name):
