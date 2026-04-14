@@ -1,0 +1,13 @@
+__pycache__/
+*/__pycache__/
+
+test.py
+
+
+
+
+crash_id.txtexisting_id.txtoutput.htmloutput.json*.pyc*.pyc
+output.json
+output.html
+existing_id.txt
+crash_id.txt
